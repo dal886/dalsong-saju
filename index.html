@@ -561,6 +561,39 @@ input:focus, select:focus {
   cursor: pointer;
 }
 
+
+.cal-seg {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cal-seg button {
+  flex: 1;
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 238, 225, 0.22);
+  background: rgba(10, 15, 24, 0.36);
+  color: rgba(244, 238, 225, 0.72);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cal-seg button.active {
+  background: rgba(214, 179, 106, 0.22);
+  border-color: #d6b36a;
+  color: #f6e7be;
+}
+.cal-preview {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #e6cf98;
+  min-height: 15px;
+}
+.cal-preview.warn {
+  color: #ff9c8a;
+}
+
 .ad-slot {
   border-radius: 14px;
   padding: 8px 6px;
@@ -614,7 +647,13 @@ input:focus, select:focus {
         </div>
         <div class="field">
           <label for="ny-birth">생년월일 (양력)</label>
+          <div class="cal-seg" id="ny-cal">
+            <button type="button" data-cal="solar" class="active">양력</button>
+            <button type="button" data-cal="lunar">음력</button>
+            <button type="button" data-cal="leap">윤달</button>
+          </div>
           <input id="ny-birth" type="date" min="1940-01-01" max="2026-12-31">
+          <div class="cal-preview" id="ny-cal-preview"></div>
         </div>
       </div>
       <div class="grid-2">
@@ -647,7 +686,13 @@ input:focus, select:focus {
         </div>
         <div class="field">
           <label for="wl-birth">생년월일 (양력)</label>
+          <div class="cal-seg" id="wl-cal">
+            <button type="button" data-cal="solar" class="active">양력</button>
+            <button type="button" data-cal="lunar">음력</button>
+            <button type="button" data-cal="leap">윤달</button>
+          </div>
           <input id="wl-birth" type="date" min="1940-01-01" max="2026-12-31">
+          <div class="cal-preview" id="wl-cal-preview"></div>
         </div>
       </div>
       <div class="grid-2">
@@ -681,7 +726,13 @@ input:focus, select:focus {
         </div>
         <div class="field">
           <label for="m1-birth">생년월일 (양력)</label>
+          <div class="cal-seg" id="m1-cal">
+            <button type="button" data-cal="solar" class="active">양력</button>
+            <button type="button" data-cal="lunar">음력</button>
+            <button type="button" data-cal="leap">윤달</button>
+          </div>
           <input id="m1-birth" type="date" min="1940-01-01" max="2026-12-31">
+          <div class="cal-preview" id="m1-cal-preview"></div>
         </div>
       </div>
     </div>
@@ -694,7 +745,13 @@ input:focus, select:focus {
         </div>
         <div class="field">
           <label for="m2-birth">생년월일 (양력)</label>
+          <div class="cal-seg" id="m2-cal">
+            <button type="button" data-cal="solar" class="active">양력</button>
+            <button type="button" data-cal="lunar">음력</button>
+            <button type="button" data-cal="leap">윤달</button>
+          </div>
           <input id="m2-birth" type="date" min="1940-01-01" max="2026-12-31">
+          <div class="cal-preview" id="m2-cal-preview"></div>
         </div>
       </div>
     </div>
@@ -986,16 +1043,115 @@ function showResult(html, mode, shareText) {
   setTimeout(() => area.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
 
+
+const LUNAR_TABLE = {"1939":[49,0,2707],"1940":[38,0,1323],"1941":[26,6,2651],"1942":[45,0,2413],"1943":[35,0,2922],"1944":[25,4,6996],"1945":[43,0,2980],"1946":[32,0,2889],"1947":[21,2,6803],"1948":[40,0,2709],"1949":[28,7,5419],"1950":[47,0,1325],"1951":[36,0,2733],"1952":[26,5,5482],"1953":[44,0,3506],"1954":[34,0,3492],"1955":[23,3,7497],"1956":[42,0,3402],"1957":[30,8,6805],"1958":[49,0,2710],"1959":[38,0,1366],"1960":[27,6,2741],"1961":[45,0,2773],"1962":[35,0,1746],"1963":[24,4,3749],"1964":[43,0,3749],"1965":[32,0,3658],"1966":[21,3,3222],"1967":[39,0,2715],"1968":[29,7,5462],"1969":[47,0,1386],"1970":[36,0,2905],"1971":[26,5,5970],"1972":[45,0,1874],"1973":[33,0,1829],"1974":[22,4,5707],"1975":[41,0,2635],"1976":[30,8,4779],"1977":[48,0,685],"1978":[37,0,1387],"1979":[27,6,2921],"1980":[46,0,3497],"1981":[35,0,3474],"1982":[24,4,6949],"1983":[43,0,3365],"1984":[32,10,6733],"1985":[50,0,2646],"1986":[39,0,694],"1987":[28,6,5549],"1988":[48,0,1748],"1989":[36,0,3497],"1990":[26,5,7570],"1991":[45,0,3730],"1992":[34,0,3366],"1993":[22,3,2646],"1994":[40,0,2647],"1995":[30,8,4790],"1996":[49,0,2906],"1997":[38,0,1748],"1998":[27,5,3785],"1999":[46,0,1865],"2000":[35,0,1683],"2001":[23,4,5415],"2002":[42,0,1323],"2003":[31,0,2651],"2004":[21,2,5466],"2005":[39,0,874],"2006":[28,7,6997],"2007":[48,0,2980],"2008":[37,0,2889],"2009":[25,5,6803],"2010":[44,0,2709],"2011":[33,0,1325],"2012":[22,3,2653],"2013":[40,0,2733],"2014":[30,9,5546],"2015":[49,0,1490],"2016":[38,0,3493],"2017":[27,5,7498],"2018":[46,0,3402],"2019":[35,0,2709],"2020":[24,4,5421],"2021":[42,0,1366],"2022":[31,0,2741],"2023":[21,2,5546],"2024":[40,0,1746],"2025":[28,6,3749],"2026":[47,0,3749],"2027":[37,0,3658]};
+
+function lunarToSolar(y, m, d, isLeap) {
+  const row = LUNAR_TABLE[y];
+  if (!row) return { error: '음력 변환은 1940~2026년만 지원해요.' };
+  const [offset, leap, bitmask] = row;
+  if (isLeap && leap !== m) {
+    return { error: leap ? `${y}년 윤달은 ${leap}월이에요. 다시 확인해 주세요.` : `${y}년에는 윤달이 없어요. '음력'을 선택해 주세요.` };
+  }
+  let daysBefore = 0;
+  let idx = 0;
+  for (let mo = 1; mo <= 12; mo++) {
+    const mlen = ((bitmask >> idx) & 1) ? 30 : 29;
+    if (mo === m && !isLeap) {
+      if (d > mlen) return { error: `${y}년 음력 ${m}월은 ${mlen}일까지 있어요.` };
+      return makeSolarResult(y, offset, daysBefore + d - 1);
+    }
+    daysBefore += mlen;
+    idx++;
+    if (leap === mo) {
+      const llen = ((bitmask >> idx) & 1) ? 30 : 29;
+      if (mo === m && isLeap) {
+        if (d > llen) return { error: `${y}년 윤${m}월은 ${llen}일까지 있어요.` };
+        return makeSolarResult(y, offset, daysBefore + d - 1);
+      }
+      daysBefore += llen;
+      idx++;
+    }
+  }
+  return { error: '날짜를 다시 확인해 주세요.' };
+}
+
+function makeSolarResult(ly, offset, addDays) {
+  const dt = new Date(Date.UTC(ly, 0, 1 + offset + addDays));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return { solar: `${yy}-${mm}-${dd}` };
+}
+
+function getCalMode(prefix) {
+  const el = document.getElementById(prefix + '-cal');
+  const active = el && el.querySelector('button.active');
+  return active ? active.dataset.cal : 'solar';
+}
+
+function resolveBirthDate(prefix) {
+  const raw = (document.getElementById(prefix + '-birth').value || '').trim();
+  if (!raw) return { error: '생년월일을 먼저 입력해 주세요!' };
+  const mode = getCalMode(prefix);
+  if (mode === 'solar') return { solar: raw, label: `양력 ${raw}` };
+  const [y, m, d] = raw.split('-').map(Number);
+  const isLeap = (mode === 'leap');
+  const res = lunarToSolar(y, m, d, isLeap);
+  if (res.error) return res;
+  const lTag = isLeap ? `음력 윤${m}월 ${d}일` : `음력 ${y}년 ${m}월 ${d}일`;
+  return { solar: res.solar, label: `${lTag} → 양력 ${res.solar}` };
+}
+
+function updateCalPreview(prefix) {
+  const prev = document.getElementById(prefix + '-cal-preview');
+  const labelEl = document.querySelector(`label[for="${prefix}-birth"]`);
+  if (!prev) return;
+  const mode = getCalMode(prefix);
+  if (labelEl) {
+    labelEl.textContent = mode === 'solar' ? '생년월일 (양력)' : (mode === 'leap' ? '생년월일 (음력 윤달)' : '생년월일 (음력)');
+  }
+  const raw = (document.getElementById(prefix + '-birth').value || '').trim();
+  if (mode === 'solar' || !raw) {
+    prev.textContent = '';
+    prev.className = 'cal-preview';
+    return;
+  }
+  const res = resolveBirthDate(prefix);
+  if (res.error) {
+    prev.textContent = res.error;
+    prev.className = 'cal-preview warn';
+  } else {
+    prev.textContent = `→ 양력 ${res.solar} 기준으로 계산돼요`;
+    prev.className = 'cal-preview';
+  }
+}
+
+['ny', 'wl', 'm1', 'm2'].forEach(prefix => {
+  const seg = document.getElementById(prefix + '-cal');
+  if (seg) {
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateCalPreview(prefix);
+      });
+    });
+  }
+  const inp = document.getElementById(prefix + '-birth');
+  if (inp) inp.addEventListener('change', () => updateCalPreview(prefix));
+});
+
 // Button 1: New Year
 document.getElementById('btn-ny').addEventListener('click', () => {
-  const birth = document.getElementById('ny-birth').value;
   const err = document.getElementById('err-ny');
-  if (!birth) { err.style.display = 'block'; return; }
+  const resolved = resolveBirthDate('ny');
+  if (resolved.error) { err.textContent = resolved.error; err.style.display = 'block'; return; }
   err.style.display = 'none';
 
   const name = (document.getElementById('ny-name').value || '').trim() || '회원';
   const hour = Number(document.getElementById('ny-hour').value);
-  const s = getSaju(birth, hour);
+  const s = getSaju(resolved.solar, hour);
   const ds = STEMS[s.dStem];
   const info = NEWYEAR_2027[s.dStem];
   const lack = lackingEl(s.counts);
@@ -1004,7 +1160,7 @@ document.getElementById('btn-ny').addEventListener('click', () => {
     <div class="sheet-top">
       <div>
         <h2 class="sheet-title">${name}님의 2027년<br>「${info.kw}」</h2>
-        <p class="sheet-sub">${s.y}년 ${s.m}월 ${s.d}일 · ${ds.k}(${ds.h}) ${ds.label} 일간</p>
+        <p class="sheet-sub">${resolved.label} · ${ds.k}(${ds.h}) ${ds.label} 일간</p>
       </div>
       <div class="stamp">丁未</div>
     </div>
@@ -1028,14 +1184,14 @@ document.getElementById('btn-ny').addEventListener('click', () => {
 
 // Button 2: Wealth / Elements
 document.getElementById('btn-wl').addEventListener('click', () => {
-  const birth = document.getElementById('wl-birth').value;
   const err = document.getElementById('err-wl');
-  if (!birth) { err.style.display = 'block'; return; }
+  const resolved = resolveBirthDate('wl');
+  if (resolved.error) { err.textContent = resolved.error; err.style.display = 'block'; return; }
   err.style.display = 'none';
 
   const name = (document.getElementById('wl-name').value || '').trim() || '회원';
   const hour = Number(document.getElementById('wl-hour').value);
-  const s = getSaju(birth, hour);
+  const s = getSaju(resolved.solar, hour);
   const ds = STEMS[s.dStem];
   const w = WEALTH_BY_STEM[s.dStem];
   const dom = dominantEl(s.counts);
@@ -1045,7 +1201,7 @@ document.getElementById('btn-wl').addEventListener('click', () => {
     <div class="sheet-top">
       <div>
         <h2 class="sheet-title">${name}님은<br>「${w.style}」</h2>
-        <p class="sheet-sub">${ds.k}(${ds.h}) ${ds.label} 일간 · 중심 오행 ${EL_INFO[dom].k}</p>
+        <p class="sheet-sub">${resolved.label} · ${ds.k}(${ds.h}) ${ds.label} 일간 · 중심 오행 ${EL_INFO[dom].k}</p>
       </div>
       <div class="stamp">${ds.h}${BRANCHES[s.dBranch].h}</div>
     </div>
@@ -1066,16 +1222,17 @@ document.getElementById('btn-wl').addEventListener('click', () => {
 
 // Button 3: Match
 document.getElementById('btn-mt').addEventListener('click', () => {
-  const b1 = document.getElementById('m1-birth').value;
-  const b2 = document.getElementById('m2-birth').value;
   const err = document.getElementById('err-mt');
-  if (!b1 || !b2) { err.style.display = 'block'; return; }
+  const r1 = resolveBirthDate('m1');
+  const r2 = resolveBirthDate('m2');
+  if (r1.error) { err.textContent = '첫 번째 사람: ' + r1.error; err.style.display = 'block'; return; }
+  if (r2.error) { err.textContent = '두 번째 사람: ' + r2.error; err.style.display = 'block'; return; }
   err.style.display = 'none';
 
   const n1 = (document.getElementById('m1-name').value || '').trim() || '첫째';
   const n2 = (document.getElementById('m2-name').value || '').trim() || '둘째';
-  const s1 = getSaju(b1, -1);
-  const s2 = getSaju(b2, -1);
+  const s1 = getSaju(r1.solar, -1);
+  const s2 = getSaju(r2.solar, -1);
   const e1 = STEMS[s1.dStem].el;
   const e2 = STEMS[s2.dStem].el;
 
